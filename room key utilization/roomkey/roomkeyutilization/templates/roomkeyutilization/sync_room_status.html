@@ -1,0 +1,144 @@
+{% extends 'roomkeyutilization/base.html' %}
+{% load static %}
+
+{% block title %}Sync Room Status{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="bi bi-arrow-clockwise"></i> Synchronize Room Status</h2>
+                <a href="{% url 'rooms_list' %}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Rooms
+                </a>
+            </div>
+
+            {% if room_preview %}
+            <div class="alert alert-warning">
+                <h5><i class="bi bi-exclamation-triangle"></i> Rooms Status Synchronization Required</h5>
+                <p class="mb-2">The following rooms have status mismatches based on their key activities:</p>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Rooms to be Updated</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Room</th>
+                                    <th>Current Status</th>
+                                    <th>New Status</th>
+                                    <th>Key Activity</th>
+                                    <th>Reason</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in room_preview %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ item.room.room_no }}</strong><br>
+                                        <small class="text-muted">{{ item.room.get_building_display }}</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-secondary">{{ item.room.get_status_display }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-primary">{{ item.predicted_status|title }}</span>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            Total Keys: {{ item.total_keys }}<br>
+                                            {% if item.borrowed_keys %}
+                                                <span class="text-danger">Borrowed: {{ item.borrowed_keys }}</span><br>
+                                            {% endif %}
+                                            {% if item.maintenance_keys %}
+                                                <span class="text-warning">Maintenance: {{ item.maintenance_keys }}</span><br>
+                                            {% endif %}
+                                            Available: {{ item.total_keys|add:item.borrowed_keys|add:item.maintenance_keys }}
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            {% if item.borrowed_keys %}
+                                                Keys are borrowed - room should be occupied
+                                            {% elif item.maintenance_keys %}
+                                                Keys in maintenance - room should be under maintenance
+                                            {% else %}
+                                                All keys available - room should be available
+                                            {% endif %}
+                                        </small>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="alert alert-info">
+                <h6><i class="bi bi-info-circle"></i> What will happen?</h6>
+                <ul class="mb-0">
+                    <li>Room statuses will be updated based on current key activities</li>
+                    <li>History entries will be created for each status change</li>
+                    <li>All changes will be logged for audit purposes</li>
+                </ul>
+            </div>
+
+            <form method="post" class="text-center">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="bi bi-arrow-clockwise"></i> Synchronize Room Status
+                </button>
+            </form>
+
+            {% else %}
+            <div class="alert alert-success">
+                <h5><i class="bi bi-check-circle"></i> All Room Statuses Are Synchronized</h5>
+                <p class="mb-0">All rooms currently have the correct status based on their key activities. No synchronization is needed.</p>
+            </div>
+
+            <div class="text-center">
+                <button type="button" class="btn btn-outline-primary" onclick="window.location.reload()">
+                    <i class="bi bi-arrow-clockwise"></i> Check Again
+                </button>
+            </div>
+            {% endif %}
+
+            <div class="mt-5">
+                <h4>About Room Status Synchronization</h4>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-body">
+                                <h6 class="card-title text-success">Available</h6>
+                                <p class="card-text small">Room is available when all keys are returned and available.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-body">
+                                <h6 class="card-title text-danger">Occupied</h6>
+                                <p class="card-text small">Room is occupied when one or more keys are currently borrowed.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-body">
+                                <h6 class="card-title text-warning">Maintenance</h6>
+                                <p class="card-text small">Room is under maintenance when one or more keys are in maintenance status.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,289 @@
+{% extends 'roomkeyutilization/base.html' %}
+
+{% block title %}Rooms{% endblock %}
+
+{% block content %}
+<style>
+  .building-tab {
+    border: 2px solid transparent;
+    border-radius: 12px;
+    transition: all 0.3s;
+    background: white;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+  .building-tab.active {
+    border-color: #0d6efd;
+    background: #f8f9ff;
+    box-shadow: 0 4px 12px rgba(13,110,253,0.15);
+  }
+  .building-tab:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  .room-card {
+    background: white;
+    border-radius: 8px;
+    border-left: 4px solid #0d6efd;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    transition: all 0.2s;
+  }
+  .room-card:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+  }
+</style>
+
+<div class="container">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex align-items-center gap-3">
+      <a class="btn btn-outline-secondary" href="{% url 'dashboard' %}" title="Back to Dashboard">
+        <i class="bi bi-arrow-left"></i> Dashboard
+      </a>
+      <h3 class="mb-0">Room Management</h3>
+    </div>
+    <a class="btn btn-primary" href="{% url 'room_create' %}">
+      <i class="bi bi-plus-circle"></i> Add Room
+    </a>
+  </div>
+
+  <!-- Building Tabs -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-6">
+      <div class="building-tab p-4 h-100 {% if building_filter == 'ramon_magsaysay' or building_filter == 'all' %}active{% endif %}">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div>
+            <h5 class="mb-1"><i class="bi bi-building text-primary"></i> Ramon Magsaysay Building</h5>
+            <p class="text-muted small mb-0">{{ ramon_rooms.count }} rooms</p>
+          </div>
+          <a class="btn btn-outline-primary btn-sm" href="?building=ramon_magsaysay">View All</a>
+        </div>
+        <div class="row g-2">
+          {% for room in ramon_rooms|slice:":6" %}
+          <div class="col-md-6">
+            <div class="room-card p-2">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <div class="fw-bold">
+                    {% if room.room and room.room.pk %}
+                    <a href="{% url 'room_detail' room.room.pk %}" class="text-decoration-none">{{ room.room.room_no }}</a>
+                    {% else %}
+                    <span class="text-muted">Invalid Room</span>
+                    {% endif %}
+                  </div>
+                  <small class="text-muted">{{ room.room.get_room_type_display|default:'Unknown' }}</small>
+                  <div>
+                    {% if room.room_status == 'occupied' %}
+                      <span class="status-badge bg-danger text-white small">{{ room.room_status_display }}</span>
+                      <div class="text-muted small mt-1">
+                        <i class="bi bi-person"></i> {{ room.current_instructor.name|default:'Unknown' }}<br>
+                        <i class="bi bi-clock"></i> {{ room.borrowed_at|time:'g:i A' }}
+                      </div>
+                    {% elif room.room_status == 'maintenance' %}
+                      <span class="status-badge bg-warning text-dark small">{{ room.room_status_display }}</span>
+                      <div class="text-muted small mt-1">
+                        <i class="bi bi-tools"></i> Under Maintenance
+                      </div>
+                    {% elif room.room_status == 'reserved' %}
+                      <span class="status-badge bg-info text-white small">{{ room.room_status_display }}</span>
+                    {% else %}
+                      <span class="status-badge bg-success text-white small">{{ room.room_status_display }}</span>
+                    {% endif %}
+                  </div>
+                </div>
+                <div class="text-end">
+                  <small class="text-muted">{{ room.room.keys.count|default:'0' }} keys</small>
+                  <div class="btn-group btn-group-sm" role="group">
+                    {% if room.room and room.room.pk %}
+                    <a class="btn btn-outline-primary" href="{% url 'room_edit' room.room.pk %}" title="Edit">
+                      <i class="bi bi-pencil-square"></i>
+                    </a>
+                    <a class="btn btn-outline-danger" href="{% url 'room_delete' room.room.pk %}" title="Delete" data-swal-confirm="Are you sure you want to delete this room?">
+                      <i class="bi bi-trash3"></i>
+                    </a>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          {% empty %}
+          <div class="col-12">
+            <p class="text-muted text-center py-2">No rooms in this building yet.</p>
+          </div>
+          {% endfor %}
+          {% if ramon_rooms.count > 6 %}
+          <div class="col-12">
+            <p class="text-center"><small class="text-muted">... and {{ ramon_rooms.count|add:"-6" }} more</small></p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    
+    <div class="col-md-6">
+      <div class="building-tab p-4 h-100 {% if building_filter == 'room_it' %}active{% endif %}">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div>
+            <h5 class="mb-1"><i class="bi bi-pc-display text-success"></i> Room IT Building</h5>
+            <p class="text-muted small mb-0">{{ it_rooms.count }} rooms</p>
+          </div>
+          <a class="btn btn-outline-success btn-sm" href="?building=room_it">View All</a>
+        </div>
+        <div class="row g-2">
+          {% for room in it_rooms|slice:":6" %}
+          <div class="col-md-6">
+            <div class="room-card p-2" style="border-left-color: #198754;">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <div class="fw-bold">
+                    {% if room.room and room.room.pk %}
+                    <a href="{% url 'room_detail' room.room.pk %}" class="text-decoration-none">{{ room.room.room_no }}</a>
+                    {% else %}
+                    <span class="text-muted">Invalid Room</span>
+                    {% endif %}
+                  </div>
+                  <small class="text-muted">{{ room.room.get_room_type_display|default:'Unknown' }}</small>
+                  <div>
+                    {% if room.room_status == 'occupied' %}
+                      <span class="status-badge bg-danger text-white small">{{ room.room_status_display }}</span>
+                      <div class="text-muted small mt-1">
+                        <i class="bi bi-person"></i> {{ room.current_instructor.name|default:'Unknown' }}<br>
+                        <i class="bi bi-clock"></i> {{ room.borrowed_at|time:'g:i A' }}
+                      </div>
+                    {% elif room.room_status == 'maintenance' %}
+                      <span class="status-badge bg-warning text-dark small">{{ room.room_status_display }}</span>
+                      <div class="text-muted small mt-1">
+                        <i class="bi bi-tools"></i> Under Maintenance
+                      </div>
+                    {% elif room.room_status == 'reserved' %}
+                      <span class="status-badge bg-info text-white small">{{ room.room_status_display }}</span>
+                    {% else %}
+                      <span class="status-badge bg-success text-white small">{{ room.room_status_display }}</span>
+                    {% endif %}
+                  </div>
+                </div>
+                <div class="text-end">
+                  <small class="text-muted">{{ room.room.keys.count|default:'0' }} keys</small>
+                  <div class="btn-group btn-group-sm" role="group">
+                    {% if room.room and room.room.pk %}
+                    <a class="btn btn-outline-primary" href="{% url 'room_edit' room.room.pk %}" title="Edit">
+                      <i class="bi bi-pencil-square"></i>
+                    </a>
+                    <a class="btn btn-outline-danger" href="{% url 'room_delete' room.room.pk %}" title="Delete" data-swal-confirm="Are you sure you want to delete this room?">
+                      <i class="bi bi-trash3"></i>
+                    </a>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          {% empty %}
+          <div class="col-12">
+            <p class="text-muted text-center py-2">No rooms in this building yet.</p>
+          </div>
+          {% endfor %}
+          {% if it_rooms.count > 6 %}
+          <div class="col-12">
+            <p class="text-center"><small class="text-muted">... and {{ it_rooms.count|add:"-6" }} more</small></p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detailed Table View (when filtering) -->
+  {% if building_filter != 'all' %}
+  <div class="card">
+    <div class="card-header">
+      <div class="d-flex justify-content-between align-items-center">
+        <h6 class="mb-0">
+          {% if building_filter == 'ramon_magsaysay' %}
+          <i class="bi bi-building text-primary"></i> Ramon Magsaysay Building Rooms
+          {% else %}
+          <i class="bi bi-pc-display text-success"></i> Room IT Building Rooms
+          {% endif %}
+        </h6>
+        <a class="btn btn-outline-secondary btn-sm" href="?building=all">Show All Buildings</a>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead class="table-light">
+            <tr>
+              <th>Room No</th>
+              <th>Building</th>
+              <th>Type</th>
+              <th>Capacity</th>
+              <th>Status</th>
+              <th>Keys</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in rooms %}
+            <tr>
+              <td class="fw-bold">
+                {% if r.room and r.room.pk %}
+                <a href="{% url 'room_detail' r.room.pk %}" class="text-decoration-none">{{ r.room.room_no }}</a>
+                {% else %}
+                <span class="text-muted">Invalid Room</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if r.room %}
+                <span class="badge bg-{% if r.room.building == 'ramon_magsaysay' %}primary{% else %}success{% endif %}">
+                  {{ r.room.get_building_display }}
+                </span>
+                {% else %}
+                <span class="badge bg-secondary">Unknown</span>
+                {% endif %}
+              </td>
+              <td>{{ r.room.get_room_type_display|default:'Unknown' }}</td>
+              <td>{{ r.room.capacity|default:"—" }}</td>
+              <td>
+                {% if r.room_status == 'occupied' %}
+                  <span class="status-badge bg-danger text-white">{{ r.room_status_display }}</span>
+                  <div class="text-muted small mt-1">
+                    <i class="bi bi-person"></i> {{ r.current_instructor.name|default:'Unknown' }}<br>
+                    <i class="bi bi-clock"></i> {{ r.borrowed_at|time:'g:i A' }}
+                  </div>
+                {% elif r.room_status == 'maintenance' %}
+                  <span class="status-badge bg-warning text-dark">{{ r.room_status_display }}</span>
+                  <div class="text-muted small mt-1">
+                    <i class="bi bi-tools"></i> Under Maintenance
+                  </div>
+                {% elif r.room_status == 'reserved' %}
+                  <span class="status-badge bg-info text-white">{{ r.room_status_display }}</span>
+                {% else %}
+                  <span class="status-badge bg-success text-white">{{ r.room_status_display }}</span>
+                {% endif %}
+              </td>
+              <td>
+                <span class="badge bg-info">{{ r.room.keys.count|default:'0' }} keys</span>
+              </td>
+              <td class="text-end">
+                {% if r.room and r.room.pk %}
+                <a class="btn btn-sm btn-outline-primary me-1" href="{% url 'room_edit' r.room.pk %}">
+                  <i class="bi bi-pencil-square"></i> Edit
+                </a>
+                <a class="btn btn-sm btn-outline-danger" href="{% url 'room_delete' r.room.pk %}" data-swal-confirm="Are you sure you want to delete this room?">
+                  <i class="bi bi-trash3"></i> Delete
+                </a>
+                {% endif %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7" class="text-muted text-center py-3">No rooms in this building yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

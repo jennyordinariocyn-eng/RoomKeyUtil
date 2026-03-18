@@ -1,0 +1,61 @@
+{% extends 'roomkeyutilization/base.html' %}
+
+{% block title %}Login — Room Key Utilization{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-5">
+    <div class="card shadow-sm rounded-4 overflow-hidden">
+      <div class="card-body px-4 py-4">
+        <div class="text-center mb-3">
+          <h3 class="card-title mb-0 fw-bold">ISABELA STATE UNIVERSITY</h3>
+          <div class="text-muted small">CCSICT — CAUAYAN CAMPUS</div>
+          <p class="mt-2 mb-0">Room Key Utilization</p>
+        </div>
+
+        {% if user.is_authenticated %}
+          <div class="alert alert-success">Welcome, {{ user.get_full_name|default:user.username }}.</div>
+          <div class="d-grid"><a class="btn btn-outline-secondary" href="{% url 'logout' %}">Log out</a></div>
+        {% else %}
+          <form method="post" action="{% url 'login' %}" novalidate>
+            {% csrf_token %}
+            {% if next %}
+              <input type="hidden" name="next" value="{{ next }}">
+            {% endif %}
+            {% if form.non_field_errors %}
+              <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <div class="mb-3">
+              <label for="id_username" class="form-label">Username</label>
+              <input type="text" name="{{ form.username.html_name }}" id="id_username" class="form-control form-control-lg" placeholder="Enter username" autocomplete="username" value="{{ form.username.value|default:'' }}">
+              <div class="text-danger small">{{ form.username.errors }}</div>
+            </div>
+
+            <div class="mb-3">
+              <label for="id_password" class="form-label">Password</label>
+              <div class="input-group">
+                <input type="password" name="{{ form.password.html_name }}" id="id_password" class="form-control form-control-lg" placeholder="Enter password" autocomplete="current-password">
+                <button type="button" class="btn btn-outline-secondary" id="pw-toggle" aria-pressed="false" aria-label="Show password">
+                  <!-- inline eye icon -->
+                  <svg id="pw-eye" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8zM8 12a4 4 0 1 1 0-8 4 4 0 0 1 0 8z"/>
+                    <path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/>
+                  </svg>
+                </button>
+              </div>
+              <div class="text-danger small">{{ form.password.errors }}</div>
+            </div>
+
+            <div class="d-grid">
+              <button type="submit" class="btn btn-primary btn-lg">Sign in</button>
+            </div>
+          </form>
+
+          <div class="text-center text-muted mt-3">If you don't have an account, ask the system administrator to create one.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

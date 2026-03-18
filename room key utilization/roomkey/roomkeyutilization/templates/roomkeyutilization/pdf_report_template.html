@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Room Key Utilization Report</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 0.5in;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            font-size: 10pt;
+            line-height: 1.2;
+            color: #000;
+            background: white;
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 3px solid #003366;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .university-name {
+            font-size: 16pt;
+            font-weight: bold;
+            color: #003366;
+            margin: 0;
+            text-transform: uppercase;
+        }
+
+        .university-address {
+            font-size: 9pt;
+            color: #666;
+            margin: 3px 0;
+        }
+
+        .report-title {
+            font-size: 18pt;
+            font-weight: bold;
+            color: #003366;
+            margin: 15px 0 8px 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .report-subtitle {
+            font-size: 11pt;
+            color: #666;
+            margin: 0 0 10px 0;
+        }
+
+        .report-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin: 15px 0;
+            font-size: 9pt;
+        }
+
+        .report-info-left, .report-info-right {
+            flex: 1;
+        }
+
+        .report-info-right {
+            text-align: right;
+        }
+
+        .info-line {
+            margin: 2px 0;
+        }
+
+        .info-label {
+            font-weight: bold;
+            color: #003366;
+        }
+
+        .summary-section {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 20px 0;
+        }
+
+        .summary-title {
+            font-size: 12pt;
+            font-weight: bold;
+            color: #003366;
+            margin-bottom: 10px;
+            text-align: center;
+            border-bottom: 1px solid #003366;
+            padding-bottom: 5px;
+        }
+
+        .summary-stats {
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+        }
+
+        .stat-item {
+            flex: 1;
+        }
+
+        .stat-number {
+            font-size: 20pt;
+            font-weight: bold;
+            color: #003366;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 8pt;
+            color: #666;
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        .transactions-section {
+            margin: 20px 0;
+        }
+
+        .section-header {
+            background: #003366;
+            color: white;
+            padding: 8px 12px;
+            font-size: 11pt;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .transactions-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 8pt;
+            margin-top: 0;
+        }
+
+        .transactions-table th {
+            background: #f1f3f4;
+            border: 1px solid #dee2e6;
+            padding: 6px 4px;
+            text-align: left;
+            font-weight: bold;
+            color: #003366;
+            font-size: 7pt;
+            text-transform: uppercase;
+        }
+
+        .transactions-table td {
+            border: 1px solid #dee2e6;
+            padding: 5px 4px;
+            vertical-align: top;
+            font-size: 7pt;
+        }
+
+        .transactions-table tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+
+        .key-code {
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            color: #003366;
+        }
+
+        .room-info {
+            font-weight: bold;
+        }
+
+        .building-info {
+            font-size: 6pt;
+            color: #666;
+            font-style: italic;
+        }
+
+        .status-returned {
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .status-borrowed {
+            color: #ffc107;
+            font-weight: bold;
+        }
+
+        .status-overdue {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .signature-section {
+            margin-top: 40px;
+            page-break-inside: avoid;
+        }
+
+        .signature-title {
+            font-size: 12pt;
+            font-weight: bold;
+            color: #003366;
+            text-align: center;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+        }
+
+        .signature-grid {
+            display: flex;
+            justify-content: space-between;
+            gap: 30px;
+        }
+
+        .signature-block {
+            flex: 1;
+            text-align: center;
+        }
+
+        .signature-label {
+            font-size: 9pt;
+            font-weight: bold;
+            color: #003366;
+            margin-bottom: 35px;
+        }
+
+        .signature-line {
+            border-bottom: 2px solid #003366;
+            width: 100%;
+            margin-bottom: 5px;
+        }
+
+        .signature-name {
+            font-size: 8pt;
+            color: #666;
+        }
+
+        .footer {
+            position: fixed;
+            bottom: 0.3in;
+            left: 0.5in;
+            right: 0.5in;
+            text-align: center;
+            font-size: 7pt;
+            color: #666;
+            border-top: 1px solid #dee2e6;
+            padding-top: 5px;
+        }
+
+        .page-break {
+            page-break-before: always;
+        }
+
+        .no-data {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            padding: 20px;
+        }
+
+        .filter-info {
+            background: #e9ecef;
+            border-left: 4px solid #003366;
+            padding: 8px 12px;
+            margin: 10px 0;
+            font-size: 8pt;
+        }
+
+        .filter-label {
+            font-weight: bold;
+            color: #003366;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <h1 class="university-name">Polytechnic University of the Philippines</h1>
+        <p class="university-address">
+            Sta. Mesa, Manila 1016<br>
+            College of Computer Studies and Information Communication Technology
+        </p>
+        <h2 class="report-title">Room Key Utilization Report</h2>
+        <p class="report-subtitle">Transaction Log and Usage Analytics</p>
+    </div>
+
+    <!-- Report Information -->
+    <div class="report-info">
+        <div class="report-info-left">
+            <div class="info-line">
+                <span class="info-label">Report ID:</span> {{ report_id }}
+            </div>
+            <div class="info-line">
+                <span class="info-label">Generated Date:</span> {{ generated_date }}
+            </div>
+            <div class="info-line">
+                <span class="info-label">Generated By:</span> {{ generated_by }}
+            </div>
+        </div>
+        <div class="report-info-right">
+            {% if period_text %}
+            <div class="info-line">
+                <span class="info-label">Report Period:</span> {{ period_text }}
+            </div>
+            {% endif %}
+            <div class="info-line">
+                <span class="info-label">Department:</span> CCSICT
+            </div>
+            <div class="info-line">
+                <span class="info-label">Status:</span> Official Report
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Information -->
+    {% if filter_text %}
+    <div class="filter-info">
+        <span class="filter-label">Applied Filters:</span> {{ filter_text }}
+    </div>
+    {% endif %}
+
+    <!-- Summary Statistics -->
+    <div class="summary-section">
+        <div class="summary-title">Transaction Summary</div>
+        <div class="summary-stats">
+            <div class="stat-item">
+                <span class="stat-number">{{ total_count }}</span>
+                <div class="stat-label">Total Transactions</div>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">{{ returned_count }}</span>
+                <div class="stat-label">Completed Returns</div>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">{{ borrowed_count }}</span>
+                <div class="stat-label">Currently Borrowed</div>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">{{ overdue_count }}</span>
+                <div class="stat-label">Overdue Items</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Currently Borrowed Keys -->
+    {% if borrowed_transactions %}
+    <div class="transactions-section">
+        <div class="section-header">Currently Borrowed Keys ({{ borrowed_transactions|length }})</div>
+        <table class="transactions-table">
+            <thead>
+                <tr>
+                    <th style="width: 8%;">Key Code</th>
+                    <th style="width: 15%;">Room Details</th>
+                    <th style="width: 12%;">Instructor</th>
+                    <th style="width: 12%;">Borrowed By</th>
+                    <th style="width: 12%;">Borrowed Date</th>
+                    <th style="width: 10%;">Time Elapsed</th>
+                    <th style="width: 8%;">Status</th>
+                    <th style="width: 23%;">Remarks</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tx in borrowed_transactions %}
+                <tr>
+                    <td class="key-code">{{ tx.key.code|default:'N/A' }}</td>
+                    <td>
+                        <div class="room-info">{{ tx.room.room_no|default:'N/A' }}</div>
+                        <div class="building-info">{{ tx.room.get_building_display|default:'Main Campus' }}</div>
+                    </td>
+                    <td>{{ tx.instructor.name|default:'N/A' }}</td>
+                    <td>{{ tx.borrower_name|default:'N/A' }}</td>
+                    <td>{{ tx.borrowed_at|date:'m/d/Y g:i A'|default:'N/A' }}</td>
+                    <td>{{ tx.duration_text|default:'N/A' }}</td>
+                    <td class="status-{{ tx.status_class }}">{{ tx.get_status_display }}</td>
+                    <td>{{ tx.remarks|default:'' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    <!-- Completed Transactions -->
+    {% if completed_transactions %}
+    <div class="transactions-section">
+        <div class="section-header">Completed Transactions ({{ completed_transactions|length }})</div>
+        <table class="transactions-table">
+            <thead>
+                <tr>
+                    <th style="width: 8%;">Key Code</th>
+                    <th style="width: 12%;">Room Details</th>
+                    <th style="width: 10%;">Instructor</th>
+                    <th style="width: 10%;">Borrowed By</th>
+                    <th style="width: 11%;">Borrowed Date</th>
+                    <th style="width: 11%;">Returned Date</th>
+                    <th style="width: 8%;">Duration</th>
+                    <th style="width: 6%;">Status</th>
+                    <th style="width: 24%;">Remarks</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tx in completed_transactions %}
+                <tr>
+                    <td class="key-code">{{ tx.key.code|default:'N/A' }}</td>
+                    <td>
+                        <div class="room-info">{{ tx.room.room_no|default:'N/A' }}</div>
+                        <div class="building-info">{{ tx.room.get_building_display|default:'Main Campus' }}</div>
+                    </td>
+                    <td>{{ tx.instructor.name|default:'N/A' }}</td>
+                    <td>{{ tx.borrower_name|default:'N/A' }}</td>
+                    <td>{{ tx.borrowed_at|date:'m/d/Y g:i A'|default:'N/A' }}</td>
+                    <td>{{ tx.returned_at|date:'m/d/Y g:i A'|default:'—' }}</td>
+                    <td>{{ tx.duration_text|default:'N/A' }}</td>
+                    <td class="status-{{ tx.status_class }}">{{ tx.get_status_display }}</td>
+                    <td>{{ tx.remarks|default:'' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    <!-- No Data Message -->
+    {% if not borrowed_transactions and not completed_transactions %}
+    <div class="transactions-section">
+        <div class="section-header">Transaction Records</div>
+        <div class="no-data">
+            No transaction records found for the selected period.
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Signature Section -->
+    <div class="signature-section">
+        <div class="signature-title">Document Verification and Approval</div>
+        <div class="signature-grid">
+            <div class="signature-block">
+                <div class="signature-label">Prepared By:</div>
+                <div class="signature-line"></div>
+                <div class="signature-name">Name & Signature</div>
+            </div>
+            <div class="signature-block">
+                <div class="signature-label">Reviewed By:</div>
+                <div class="signature-line"></div>
+                <div class="signature-name">OJT/Staff Signature</div>
+            </div>
+            <div class="signature-block">
+                <div class="signature-label">Approved By:</div>
+                <div class="signature-line"></div>
+                <div class="signature-name">Administrator Signature</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <div>Room Key Utilization System | College of Computer Studies and Information Communication Technology</div>
+        <div>Generated on {{ generated_date }} | Confidential Document</div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,152 @@
+{% extends 'roomkeyutilization/base.html' %}
+
+{% block title %}Schedules Management{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex align-items-center gap-3">
+      <a class="btn btn-outline-secondary" href="{% url 'dashboard' %}" title="Back to Dashboard">
+        <i class="bi bi-arrow-left"></i> Dashboard
+      </a>
+      <h3 class="mb-0">
+        <i class="bi bi-calendar-week text-primary"></i> Schedules Management
+      </h3>
+    </div>
+    <a class="btn btn-primary" href="{% url 'schedule_create' %}">
+      <i class="bi bi-plus-circle"></i> Add Schedule
+    </a>
+  </div>
+
+  <!-- Filters -->
+  <div class="card mb-4">
+    <div class="card-body">
+      <form method="GET" class="row g-3">
+        <div class="col-md-3">
+          <label class="form-label">Filter by Room:</label>
+          <select name="room" class="form-select form-select-sm">
+            <option value="">All Rooms</option>
+            {% for room in rooms %}
+            <option value="{{ room.pk }}" {% if selected_room == room.pk|stringformat:'s' %}selected{% endif %}>
+              {{ room.room_no }} - {{ room.get_building_display }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Filter by Instructor:</label>
+          <select name="instructor" class="form-select form-select-sm">
+            <option value="">All Instructors</option>
+            {% for instructor in instructors %}
+            <option value="{{ instructor.pk }}" {% if selected_instructor == instructor.pk|stringformat:'s' %}selected{% endif %}>
+              {{ instructor.name }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Filter by Day:</label>
+          <select name="day" class="form-select form-select-sm">
+            <option value="">All Days</option>
+            <option value="Monday" {% if selected_day == 'Monday' %}selected{% endif %}>Monday</option>
+            <option value="Tuesday" {% if selected_day == 'Tuesday' %}selected{% endif %}>Tuesday</option>
+            <option value="Wednesday" {% if selected_day == 'Wednesday' %}selected{% endif %}>Wednesday</option>
+            <option value="Thursday" {% if selected_day == 'Thursday' %}selected{% endif %}>Thursday</option>
+            <option value="Friday" {% if selected_day == 'Friday' %}selected{% endif %}>Friday</option>
+            <option value="Saturday" {% if selected_day == 'Saturday' %}selected{% endif %}>Saturday</option>
+            <option value="Sunday" {% if selected_day == 'Sunday' %}selected{% endif %}>Sunday</option>
+          </select>
+        </div>
+        <div class="col-md-3 d-flex align-items-end">
+          <button type="submit" class="btn btn-outline-primary btn-sm me-2">
+            <i class="bi bi-funnel"></i> Filter
+          </button>
+          <a href="{% url 'schedules_list' %}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-x-circle"></i> Clear
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Schedules Table -->
+  <div class="card">
+    <div class="card-header">
+      <h5 class="card-title mb-0">
+        <i class="bi bi-table"></i> All Schedules 
+        <span class="badge bg-primary">{{ schedules.count }}</span>
+      </h5>
+    </div>
+    <div class="card-body p-0">
+      {% if schedules %}
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Room</th>
+              <th>Instructor</th>
+              <th>Subject</th>
+              <th>Days</th>
+              <th>Time</th>
+              <th>Building</th>
+              <th class="text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for schedule in schedules %}
+            <tr>
+              <td>
+                <div class="fw-bold">{{ schedule.room.room_no }}</div>
+                <small class="text-muted">{{ schedule.room.get_room_type_display }}</small>
+              </td>
+              <td>
+                <div class="fw-bold">{{ schedule.instructor.name }}</div>
+                <small class="text-muted">{{ schedule.instructor.department|default:"N/A" }}</small>
+              </td>
+              <td>
+                <div class="fw-bold">{{ schedule.subject|default:"N/A" }}</div>
+                {% if schedule.description %}
+                <small class="text-muted">{{ schedule.description|truncatechars:50 }}</small>
+                {% endif %}
+              </td>
+              <td>
+                <span class="badge bg-info">{{ schedule.days }}</span>
+              </td>
+              <td>
+                <div class="small">
+                  <i class="bi bi-clock"></i> 
+                  {{ schedule.start_time|time:"g:i A" }} - {{ schedule.end_time|time:"g:i A" }}
+                </div>
+              </td>
+              <td>
+                <span class="badge bg-secondary">{{ schedule.room.get_building_display }}</span>
+              </td>
+              <td class="text-center">
+                <div class="btn-group btn-group-sm" role="group">
+                  <a class="btn btn-outline-primary" href="{% url 'schedule_edit' schedule.pk %}" title="Edit">
+                    <i class="bi bi-pencil-square"></i>
+                  </a>
+                  <a class="btn btn-outline-danger" href="{% url 'schedule_delete' schedule.pk %}" title="Delete" data-swal-confirm="Are you sure you want to delete this schedule?">
+                    <i class="bi bi-trash3"></i>
+                  </a>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="text-center py-5">
+        <i class="bi bi-calendar-x display-1 text-muted"></i>
+        <h5 class="text-muted mt-3">No schedules found</h5>
+        <p class="text-muted">Start by adding a new schedule for instructors and rooms.</p>
+        <a href="{% url 'schedule_create' %}" class="btn btn-primary">
+          <i class="bi bi-plus-circle"></i> Add First Schedule
+        </a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

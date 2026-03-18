@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Room Key Utilization{% endblock %}</title>
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+      /* Consolidated header CSS */
+      .site-header { position: relative; box-shadow: 0 4px 14px rgba(0,0,0,0.25); background: linear-gradient(180deg,#0a3f2a 0,#083723 100%); }
+      .site-header .container { padding-left: 0; padding-right: 0; }
+      .site-header .row { align-items: center; }
+      .site-header .center-title { font-weight:800; letter-spacing:1px; font-size:28px; z-index:3; text-shadow: 0 1px 0 rgba(0,0,0,0.25); }
+      .site-header .sub-title { font-weight:600; letter-spacing:0.4px; font-size:12px; color: rgba(255,255,255,0.95); margin-top:3px; }
+      /* align logos to the sides of the centered card using a single variable */
+      /* default card half width used to position logos precisely */
+      .site-header { --card-half: 270px; }
+      .site-header .center-wrap { max-width:540px; margin:0 auto; }
+      /* remove white wrapper around logos so they blend with header */
+      .site-header .logo-wrap { background: transparent; padding: 0; border-radius: 0; box-shadow: none; display:inline-block; position:absolute; top:50%; transform:translateY(-50%); z-index:4; }
+      /* center-wrap contains the title and the two logo wraps which are positioned relative to it */
+      .site-header .col { padding-left: 0; padding-right: 0; }
+      .site-header .center-wrap { position: relative; max-width:560px; margin:0 auto; padding:12px 0; isolation:isolate; }
+      .site-header .center-wrap .logo-wrap { position:absolute; top:40px; }
+      .site-header .center-wrap .logo-wrap.left { left:-72px; }
+      .site-header .center-wrap .logo-wrap.right { right:-72px; }
+      .site-header .col-auto img, .site-header .center-wrap .col-auto img, .site-header .center-wrap img { height:64px; width:auto; display:block; background:transparent; }
+      /* blend white parts of raster logos into the header background where possible */
+      .site-header .center-wrap .logo-wrap img { mix-blend-mode: multiply; }
+      /* position logo wraps at the edges of the centered card */
+      @media (min-width: 992px) {
+        .site-header { --card-half: 270px; }
+        /* logos sit just outside the centered card's edges */
+        .site-header .logo-wrap.left { left: calc(50% - var(--card-half) - 12px); }
+         .site-header .logo-wrap.right { left: calc(50% + var(--card-half) + 12px); }
+        .site-header .col-auto img { height:66px; }
+         .site-header .logo-wrap { top: calc(100% - 14px); }
+      }
+      @media (min-width: 768px) and (max-width: 991px) {
+        .site-header { --card-half: 230px; }
+        .site-header .logo-wrap.left { left: calc(50% - var(--card-half) - 8px); }
+        .site-header .logo-wrap.right { left: calc(50% + var(--card-half) + 8px); }
+        .site-header .col-auto img { height:56px; }
+         .site-header .logo-wrap { top: calc(100% - 12px); }
+      }
+      @media (max-width: 767px) {
+        .site-header { --card-half: 140px; }
+        .site-header .logo-wrap.left { left: calc(50% - var(--card-half) - 6px); }
+        .site-header .logo-wrap.right { left: calc(50% + var(--card-half) + 6px); }
+        .site-header .col-auto img { height:44px; }
+         .site-header .logo-wrap { top: calc(100% - 8px); }
+      }
+      /* Mobile tweaks */
+      @media (max-width: 767px) {
+        .site-header .center-title { font-size:20px; }
+        .site-header .sub-title { font-size:11px; }
+        .site-header .col-auto img { height:44px; }
+        .site-header .logo-wrap.left { left: calc(50% - 120px); transform: translateY(-50%); }
+        .site-header .logo-wrap.right { left: calc(50% + 120px); transform: translateY(-50%); }
+      }
+      
+      /* Status badges */
+      .status-badge {
+        font-size: 0.75rem;
+        padding: 0.25em 0.5em;
+        border-radius: 0.375rem;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.025em;
+      }
+      .status-available {
+        background-color: #d1e7dd;
+        color: #0f5132;
+        border: 1px solid #a3cfbb;
+      }
+      .status-occupied, .status-borrowed {
+        background-color: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f1aeb5;
+      }
+      .status-maintenance {
+        background-color: #fff3cd;
+        color: #664d03;
+        border: 1px solid #ffecb5;
+      }
+      .status-reserved {
+        background-color: #cff4fc;
+        color: #055160;
+        border: 1px solid #9eeaf9;
+      }
+      .status-overdue {
+        background-color: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f1aeb5;
+      }
+      .status-returned {
+        background-color: #d1e7dd;
+        color: #0f5132;
+        border: 1px solid #a3cfbb;
+      }
+    </style>
+  </head>
+  <body class="bg-light">
+    {% load static %}
+    <header class="site-header shadow-sm">
+      <div class="container py-1">
+        <div class="row align-items-center">
+          <div class="col text-center text-white">
+            <div class="center-wrap">
+              <span class="logo-wrap left">
+                <img src="{% static 'img/isu.png' %}" alt="ISU">
+              </span>
+              <div class="center-title">WEB BASED</div>
+              <div class="center-title">ROOM KEY UTILIZATION SYSTEM</div>
+              <div class="sub-title">Isabela State University - Cauayan | CCSICT</div>
+              <span class="logo-wrap right">
+                <img src="{% static 'img/ccsict.png' %}" alt="CCSICT">
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigation bar for app actions (logout, future links) -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom shadow-sm">
+      <div class="container">
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNavbar">
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+            <!-- future nav items go here -->
+          </ul>
+
+          <div class="d-flex align-items-center gap-2">
+            {% if user.is_authenticated %}
+              {% if user.is_superuser or 'Administrator' in user.groups.all|join:',' %}
+              <!-- Quick Actions Dropdown - Available on All Admin Pages -->
+              <div class="dropdown">
+                <button class="btn btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                  <i class="bi bi-lightning"></i> Quick Actions
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                  <li><a class="dropdown-item" href="{% url 'dashboard' %}"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+                  <li><hr class="dropdown-divider"></li>
+                  <li><a class="dropdown-item" href="{% url 'instructors_list' %}"><i class="bi bi-people"></i> Manage Instructors</a></li>
+                  <li><a class="dropdown-item" href="{% url 'keys_list' %}"><i class="bi bi-key"></i> Manage Keys</a></li>
+                  <li><a class="dropdown-item" href="{% url 'rooms_list' %}"><i class="bi bi-door-closed"></i> Manage Rooms</a></li>
+                  <li><a class="dropdown-item" href="{% url 'schedules_list' %}"><i class="bi bi-calendar-week"></i> Manage Schedules</a></li>
+                  <li><hr class="dropdown-divider"></li>
+                  <li><a class="dropdown-item" href="{% url 'transactions_list' %}"><i class="bi bi-journal-text"></i> E-Logbook</a></li>
+                  <li><a class="dropdown-item" href="{% url 'report_daily' %}"><i class="bi bi-file-text"></i> Generate Reports</a></li>
+                  <li><a class="dropdown-item" href="{% url 'mark_overdue' %}"><i class="bi bi-exclamation-triangle"></i> Mark Overdue</a></li>
+                  <li><a class="dropdown-item" href="{% url 'sync_room_status' %}"><i class="bi bi-arrow-clockwise"></i> Sync Room Status</a></li>
+                  <li><a class="dropdown-item" href="{% url 'create_user' %}"><i class="bi bi-person-plus"></i> Create User</a></li>
+                </ul>
+              </div>
+              {% endif %}
+              
+              <!-- User Profile & Logout -->
+              <div class="dropdown">
+                <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                  <i class="bi bi-person-circle"></i> {{ user.get_full_name|default:user.username }}
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                  <li>
+                    <form method="post" action="{% url 'logout' %}" class="px-3 py-1">
+                      {% csrf_token %}
+                      <button type="submit" class="dropdown-item">
+                        <i class="bi bi-box-arrow-right"></i> Logout
+                      </button>
+                    </form>
+                  </li>
+                </ul>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container my-3">
+      {% block content %}
+      {% endblock %}
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    {% if messages %}
+      <script id="django-messages" type="application/json">
+        [
+          {% for msg in messages %}
+            {"level": "{{ msg.tags }}", "text": "{{ msg|escapejs }}"}{% if not forloop.last %},{% endif %}
+          {% endfor %}
+        ]
+      </script>
+    {% endif %}
+
+    <script>
+      // Display Django messages via SweetAlert2
+      (function(){
+        try{
+          const messageScript = document.getElementById('django-messages');
+          const messages = messageScript ? JSON.parse(messageScript.textContent) : [];
+
+          messages.forEach(m => {
+            const opts = {title: '', text: m.text};
+            if (m.level.indexOf('error') !== -1) { opts.icon = 'error'; }
+            else if (m.level.indexOf('warning') !== -1) { opts.icon = 'warning'; }
+            else { opts.icon = 'success'; }
+            Swal.fire(opts);
+          });
+        } catch(e){ console.error('Swal message render error', e); }
+      })();
+
+      // Intercept elements with data-swal-confirm attribute (links/buttons)
+      document.addEventListener('click', function(e){
+        const el = e.target.closest && e.target.closest('[data-swal-confirm]');
+        if (!el) return;
+
+        const originTag = e.target && e.target.tagName && e.target.tagName.toLowerCase();
+        if (originTag === 'input' || originTag === 'textarea' || originTag === 'select' || originTag === 'label') return;
+        if (el.tagName && el.tagName.toLowerCase() === 'form') return;
+
+        e.preventDefault();
+        const message = el.getAttribute('data-swal-confirm') || 'Are you sure?';
+        Swal.fire({
+          title: 'Confirm',
+          text: message,
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonText: 'Yes',
+        }).then((res)=>{
+          if (res.isConfirmed) {
+            if (el.tagName.toLowerCase() === 'a') {
+              window.location = el.href;
+            } else {
+              const form = el.closest('form');
+              if (form) form.submit();
+            }
+          }
+        });
+      }, true);
+
+      // Intercept form submissions with data-swal-confirm to show confirmation after validation
+      document.addEventListener('submit', function(e){
+        const form = e.target;
+        if (!form.hasAttribute('data-swal-confirm') && !form.hasAttribute('data-swal-transaction')) return;
+
+        if (!form.checkValidity()) {
+          e.preventDefault();
+          try { form.reportValidity(); } catch (err) { }
+          return;
+        }
+
+        const conf = form.getAttribute('data-swal-confirm');
+        if (conf) {
+          e.preventDefault();
+          Swal.fire({
+            title: 'Confirm',
+            text: conf,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Proceed',
+          }).then((res)=>{
+            if (res.isConfirmed) form.submit();
+          });
+        }
+      }, true);
+    </script>
+    <script>
+      // Password show/hide toggle for login page
+      (function(){
+        document.addEventListener('click', function(e){
+          const btn = e.target.closest && e.target.closest('#pw-toggle');
+          if (!btn) return;
+          const form = btn.closest('form');
+          if (!form) return;
+          const input = form.querySelector('#id_password');
+          if (!input) return;
+
+          const isPassword = input.getAttribute('type') === 'password';
+          input.setAttribute('type', isPassword ? 'text' : 'password');
+          btn.setAttribute('aria-pressed', String(isPassword));
+          btn.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
+          // toggle simple icon state by flipping class
+          btn.classList.toggle('active', isPassword);
+        }, false);
+      })();
+    </script>
+  </body>
+</html>

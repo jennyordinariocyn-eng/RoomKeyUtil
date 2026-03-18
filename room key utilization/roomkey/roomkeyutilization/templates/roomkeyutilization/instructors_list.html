@@ -1,0 +1,46 @@
+{% extends 'roomkeyutilization/base.html' %}
+
+{% block title %}Instructors{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="d-flex align-items-center gap-3">
+      <a class="btn btn-outline-secondary" href="{% url 'dashboard' %}" title="Back to Dashboard">
+        <i class="bi bi-arrow-left"></i> Dashboard
+      </a>
+      <h3 class="mb-0">Instructors</h3>
+    </div>
+    <a class="btn btn-primary" href="{% url 'instructor_create' %}">Add Instructor</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-sm">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Department</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for i in instructors %}
+        <tr>
+          <td>{{ i.name }}</td>
+          <td>{{ i.department }}</td>
+          <td>
+            <a href="{% url 'instructor_edit' i.pk %}" class="btn btn-sm btn-outline-primary me-2" title="Edit">
+              <i class="bi bi-pencil-square"></i>
+            </a>
+            <a href="{% url 'instructor_delete' i.pk %}" class="btn btn-sm btn-outline-danger" title="Delete" data-swal-confirm="Are you sure you want to delete this instructor?">
+              <i class="bi bi-trash3"></i>
+            </a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="3" class="text-muted">No instructors yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

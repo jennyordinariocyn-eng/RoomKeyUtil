@@ -1,0 +1,158 @@
+{% extends 'roomkeyutilization/base.html' %}
+{% load philippines_time %}
+
+{% block title %}E-Logbook - Transaction History{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="d-flex align-items-center gap-3">
+      <a class="btn btn-outline-secondary" href="{% url 'dashboard' %}" title="Back to Dashboard">
+        <i class="bi bi-arrow-left"></i> Dashboard
+      </a>
+      <h3 class="mb-0"><i class="bi bi-journal-text"></i> E-Logbook</h3>
+      <small class="text-muted">Electronic Transaction History</small>
+    </div>
+    <div class="d-flex gap-2">
+      <div class="btn-group" role="group">
+        <button type="button" class="btn btn-outline-danger btn-sm dropdown-toggle" data-bs-toggle="dropdown">
+          <i class="bi bi-download"></i> Export Report
+        </button>
+        <ul class="dropdown-menu">
+          <li><a class="dropdown-item" href="{% url 'export_transactions_pdf' %}{% if start_date or end_date %}?{% if start_date %}start_date={{ start_date }}{% endif %}{% if start_date and end_date %}&{% endif %}{% if end_date %}end_date={{ end_date }}{% endif %}{% endif %}">
+            <i class="bi bi-file-earmark-pdf text-danger"></i> Export as PDF
+          </a></li>
+          <li><a class="dropdown-item" href="{% url 'export_transactions_word' %}{% if start_date or end_date %}?{% if start_date %}start_date={{ start_date }}{% endif %}{% if start_date and end_date %}&{% endif %}{% if end_date %}end_date={{ end_date }}{% endif %}{% endif %}">
+            <i class="bi bi-file-earmark-word text-primary"></i> Export as Word
+          </a></li>
+        </ul>
+      </div>
+      <span class="badge bg-primary align-self-center">Administrator Only</span>
+    </div>
+  </div>
+  
+  <!-- Date Filter Form -->
+  <div class="card mb-4">
+    <div class="card-body">
+      <form method="get" class="row g-3 align-items-end">
+        <div class="col-md-4">
+          <label for="start_date" class="form-label">Start Date</label>
+          <input type="date" class="form-control" id="start_date" name="start_date" value="{{ start_date }}">
+        </div>
+        <div class="col-md-4">
+          <label for="end_date" class="form-label">End Date</label>
+          <input type="date" class="form-control" id="end_date" name="end_date" value="{{ end_date }}">
+        </div>
+        <div class="col-md-4">
+          <button type="submit" class="btn btn-primary me-2">
+            <i class="bi bi-search"></i> Filter
+          </button>
+          <a href="{% url 'transactions_list' %}" class="btn btn-outline-secondary me-2">
+            <i class="bi bi-x-circle"></i> Clear
+          </a>
+          <div class="btn-group" role="group">
+            <button type="button" class="btn btn-outline-info btn-sm dropdown-toggle" data-bs-toggle="dropdown">
+              Quick Filters
+            </button>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="#" onclick="setDateFilter('today')">Today</a></li>
+              <li><a class="dropdown-item" href="#" onclick="setDateFilter('yesterday')">Yesterday</a></li>
+              <li><a class="dropdown-item" href="#" onclick="setDateFilter('last7days')">Last 7 Days</a></li>
+              <li><a class="dropdown-item" href="#" onclick="setDateFilter('last30days')">Last 30 Days</a></li>
+            </ul>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+  <!-- Transaction Count -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="text-muted">
+      {% if start_date or end_date %}
+        <i class="bi bi-funnel"></i> 
+        Showing {{ transactions.count }} filtered transaction{{ transactions.count|pluralize }}
+        {% if start_date and end_date %}
+          from {{ start_date }} to {{ end_date }}
+        {% elif start_date %}
+          from {{ start_date }}
+        {% elif end_date %}
+          up to {{ end_date }}
+        {% endif %}
+      {% else %}
+        Showing all {{ transactions.count }} transaction{{ transactions.count|pluralize }}
+      {% endif %}
+    </div>
+  </div>
+  
+  <div class="table-responsive">
+    <table class="table table-sm">
+      <thead>
+        <tr>
+          <th>Key</th>
+          <th>Room</th>
+          <th>Instructor</th>
+          <th>Borrowed By</th>
+          <th>Borrowed At</th>
+          <th>Returned At</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in transactions %}
+        <tr>
+          <td>{{ t.key.code }}</td>
+          <td>{{ t.room }}</td>
+          <td>{{ t.instructor }}</td>
+          <td>{{ t.borrower_name }}</td>
+          <td>{{ t.borrowed_at|phil_datetime }}</td>
+          <td>{{ t.returned_at|phil_datetime|default:'—' }}</td>
+          <td>{{ t.get_status_display }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-muted">No transactions yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+function setDateFilter(period) {
+  const today = new Date();
+  const startDateInput = document.getElementById('start_date');
+  const endDateInput = document.getElementById('end_date');
+  
+  let startDate, endDate;
+  
+  switch(period) {
+    case 'today':
+      startDate = endDate = today.toISOString().split('T')[0];
+      break;
+    case 'yesterday':
+      const yesterday = new Date(today);
+      yesterday.setDate(yesterday.getDate() - 1);
+      startDate = endDate = yesterday.toISOString().split('T')[0];
+      break;
+    case 'last7days':
+      const week = new Date(today);
+      week.setDate(week.getDate() - 7);
+      startDate = week.toISOString().split('T')[0];
+      endDate = today.toISOString().split('T')[0];
+      break;
+    case 'last30days':
+      const month = new Date(today);
+      month.setDate(month.getDate() - 30);
+      startDate = month.toISOString().split('T')[0];
+      endDate = today.toISOString().split('T')[0];
+      break;
+  }
+  
+  startDateInput.value = startDate;
+  endDateInput.value = endDate;
+  
+  // Auto-submit the form
+  startDateInput.closest('form').submit();
+}
+</script>
+{% endblock %}
